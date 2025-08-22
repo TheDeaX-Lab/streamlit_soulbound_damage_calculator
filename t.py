@@ -145,7 +145,11 @@ mean_damage = (
     + base_damage * 2 * p_heavy
     + base_damage * 2 * crit_multiplier * p_both
 )
-min_damage = base_damage
+min_damage = base_damage * (
+    2 if heavy_chance == 1 else 1
+) * (
+    crit_multiplier if crit_chance == 1 else 1
+)
 max_damage = base_damage * 2 * crit_multiplier
 
 # Damage metrics
