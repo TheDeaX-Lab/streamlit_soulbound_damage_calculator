@@ -130,6 +130,9 @@ if current:
 else:
     st.write("No active relic bonuses.")
 
+max_crit_chance = min(1, crit_chance + 0.6)
+max_heavy_chance = min(1, heavy_chance + 0.4)
+
 crit_chance += current["CSC"] / 100
 crit_multiplier += current["CSD"] / 100
 heavy_chance += current["HH"] / 100
@@ -137,6 +140,14 @@ base_damage += base_damage * current["Damage"] // 100
 heavy_chance = min(1, heavy_chance)
 crit_chance = min(1, crit_chance)
 
+p_normal, p_crit, p_heavy, p_both = compute_probs(max_crit_chance, max_heavy_chance)
+
+max_mean_damage = (
+    base_damage * p_normal
+    + base_damage * crit_multiplier * p_crit
+    + base_damage * 2 * p_heavy
+    + base_damage * 2 * crit_multiplier * p_both
+)
 
 p_normal, p_crit, p_heavy, p_both = compute_probs(crit_chance, heavy_chance)
 
@@ -147,6 +158,7 @@ mean_damage = (
     + base_damage * 2 * p_heavy
     + base_damage * 2 * crit_multiplier * p_both
 )
+
 min_damage = base_damage * (
     2 if heavy_chance == 1 else 1
 ) * (
@@ -156,10 +168,12 @@ max_damage = base_damage * 2 * crit_multiplier
 
 # Damage metrics
 st.header("Damage Statistics")
-c1, c2, c3 = st.columns(3)
+c1, c2, c3, c4 = st.columns(4)
 c1.metric("Min Damage", f"{min_damage:.0f}")
 c2.metric("Avg Damage", f"{mean_damage:.0f}")
-c3.metric("Max Damage", f"{max_damage:.0f}")
+c3.metric("MaxAvg Damage", f"{max_mean_damage:.0f}")
+c4.metric("Max Damage", f"{max_damage:.0f}")
+
 
 cs = st.columns(4)
 lst = [
@@ -178,7 +192,7 @@ for i, (c, (k, v, cm)) in enumerate(zip(cs, lst)):
 c1, c2 = st.columns(2)
 with c1:
     plot_df = df[df["p"] > 0]
-    plot_df["c"] = plot_df["c"] + " " + plot_df["d"].apply(lambda x: str(x))
+    plot_df.loc[:, "c"] = plot_df["c"] + " " + plot_df["d"].astype("str")
     clrs = ["cyan", "green", "orange", "red"][-len(plot_df):]
     fig1, ax1 = plt.subplots(figsize=(5, 5))
     ax1.pie(plot_df["p"], labels=plot_df["c"], autopct="%.1f%%", startangle=90, wedgeprops={
