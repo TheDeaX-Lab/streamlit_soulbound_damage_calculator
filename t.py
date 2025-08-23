@@ -179,18 +179,19 @@ c1, c2 = st.columns(2)
 with c1:
     plot_df = df[df["p"] > 0]
     plot_df["c"] = plot_df["c"] + " " + plot_df["d"].apply(lambda x: str(x))
+    clrs = ["cyan", "green", "orange", "red"][-len(plot_df):]
     fig1, ax1 = plt.subplots(figsize=(5, 5))
     ax1.pie(plot_df["p"], labels=plot_df["c"], autopct="%.1f%%", startangle=90, wedgeprops={
         'edgecolor': 'black',
         'linewidth': 1
-    }, colors=["cyan", "green", "orange", "red"])
+    }, colors=clrs)
     ax1.set_title("Damage Contribution (Pie)")
     st.pyplot(fig1)
 
 with c2:
     plot_df = df[df["p"] > 0]
     fig2, ax2 = plt.subplots(figsize=(5, 5))
-    ax2.bar(plot_df["p"].cumsum() - plot_df["p"] / 2, plot_df["d"], width=plot_df["p"], edgecolor="black", color=["cyan", "green", "orange", "red"])
+    ax2.bar(plot_df["p"].cumsum() - plot_df["p"] / 2, plot_df["d"], width=plot_df["p"], edgecolor="black", color=clrs)
     ax2.set_xlim((0, 1))
     ax2.set_title("Damage Contribution (Histogram)")
     st.pyplot(fig2)
