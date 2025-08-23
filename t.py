@@ -1,5 +1,7 @@
 import streamlit as st
 from collections import Counter
+import matplotlib.pyplot as plt
+import pandas
 
 # 🗡️ Sword Damage Calculator per Hit
 st.set_page_config(page_title="Sword Damage Calculator", layout="wide")
@@ -158,3 +160,37 @@ c1, c2, c3 = st.columns(3)
 c1.metric("Min Damage", f"{min_damage:.0f}")
 c2.metric("Avg Damage", f"{mean_damage:.0f}")
 c3.metric("Max Damage", f"{max_damage:.0f}")
+
+cs = st.columns(4)
+lst = [
+    [p_normal, base_damage, "Base"],
+    [p_crit, base_damage * crit_multiplier, "Crit"],
+    [p_heavy, base_damage * 2, "Heavy Hit"],
+    [p_both, base_damage * crit_multiplier * 2, "Both"]
+]
+lst.sort(key=lambda x: (x[1], x[0]))
+
+df = pandas.DataFrame(lst, columns=["p", "d", "c"])
+for i, (c, (k, v, cm)) in enumerate(zip(cs, lst)):
+    c.metric(f"{cm} Chance", f"{k:.2%}")
+    c.metric(f"{cm} Damage", f"{v:.0f}")
+
+c1, c2 = st.columns(2)
+with c1:
+    plot_df = df[df["p"] > 0]
+    plot_df["c"] = plot_df["c"] + " " + plot_df["d"].apply(lambda x: str(x))
+    fig1, ax1 = plt.subplots(figsize=(5, 5))
+    ax1.pie(plot_df["p"], labels=plot_df["c"], autopct="%.1f%%", startangle=90, wedgeprops={
+        'edgecolor': 'black',
+        'linewidth': 1
+    }, colors=["cyan", "green", "orange", "red"])
+    ax1.set_title("Damage Contribution (Pie)")
+    st.pyplot(fig1)
+
+with c2:
+    plot_df = df[df["p"] > 0]
+    fig2, ax2 = plt.subplots(figsize=(5, 5))
+    ax2.bar(plot_df["p"].cumsum() - plot_df["p"] / 2, plot_df["d"], width=plot_df["p"], edgecolor="black", color=["cyan", "green", "orange", "red"])
+    ax2.set_xlim((0, 1))
+    ax2.set_title("Damage Contribution (Histogram)")
+    st.pyplot(fig2)
